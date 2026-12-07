@@ -1,0 +1,84 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Final Project</title>
+    <link rel="stylesheet" href="auth.css">
+    <script src="auth.js" defer></script>
+</head>
+<body>
+
+    <main class="auth-container">
+
+        <div class="heading">
+            <h1>Final Project</h1>
+            <p>Connect. Share. Make progress.</p>
+        </div>
+
+        <section class="auth-card">
+
+            <div class="tabs">
+                <button id="loginTab" class="active">Login</button>
+                <button id="registerTab">Register</button>
+            </div>
+
+            <form id="loginForm">
+
+                <h2>Welcome back</h2>
+
+                <label for="loginUsername">Username</label>
+                <input id="loginUsername" type="text"
+                    autocomplete="username" required>
+
+                <label for="loginPassword">Password</label>
+                <input id="loginPassword" type="password"
+                    autocomplete="current-password" required>
+
+                <button class="primary" type="submit">
+                    Login
+                </button>
+
+            </form>
+
+            <form id="registerForm" hidden>
+
+                <h2>Create an account</h2>
+
+                <label for="registerUsername">Username</label>
+                <input id="registerUsername" type="text"
+                    autocomplete="username" required>
+
+                <label for="registerEmail">Email</label>
+                <input id="registerEmail" type="email"
+                    autocomplete="email" required>
+
+                <label for="registerPassword">Password</label>
+                <input id="registerPassword" type="password"
+                    autocomplete="new-password"
+                    minlength="8" required>
+
+                <label for="confirmPassword">Confirm Password</label>
+                <input id="confirmPassword" type="password"
+                    autocomplete="new-password" required>
+
+                <button class="primary" type="submit">
+                    Register
+                </button>
+
+            </form>
+
+            <p id="message" role="status"></p>
+
+            <div class="demo">
+                <a href="feed.html">Continue to demo feed</a>
+                <p>Frontend prototype. Authentication is not connected.
+                   Do not enter real account credentials.</p>
+            </div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

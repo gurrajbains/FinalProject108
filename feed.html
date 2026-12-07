@@ -1,0 +1,91 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Final Project</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+    <header>
+        <h2>Final Project</h2>
+        <span>Frontend Prototype</span>
+    <a href="index.html">Login / Register</a></header>
+
+    <div class="container">
+
+        <nav>
+            <a href="#">Home</a>
+            <a href="#">Explore</a>
+            <a href="#">Quests</a>
+            <a href="#">Analytics</a>
+            <a href="#">Messages</a>
+            <a href="#">Profile</a>
+        </nav>
+
+        <main>
+
+            <h2>Community Feed</h2>
+
+            <form id="postForm" class="card">
+
+                <textarea id="postContent"
+                    placeholder="Share your progress..."
+                    required></textarea>
+
+                <div class="form-actions">
+
+                    <select id="category">
+                        <option>Class Project</option>
+                        <option>Personal Project</option>
+                        <option>Homework</option>
+                        <option>General</option>
+                    </select>
+
+                    <button type="submit">Post</button>
+
+                </div>
+
+            </form>
+
+            <section id="feed">
+
+                <article class="card">
+                    <strong>Example User</strong>
+                    <small>Class Project</small>
+                    <p>Started working on our final project.</p>
+
+                    <div class="actions">
+                        <button type="button">Like</button>
+                        <button type="button">Dislike</button>
+                        <button type="button">Comment</button>
+                    </div>
+                </article>
+
+            </section>
+
+        </main>
+
+        <aside>
+            <div class="card">
+                <h3>Categories</h3>
+                <p>Class Projects</p>
+                <p>Personal Projects</p>
+                <p>Homework</p>
+                <p>General</p>
+            </div>
+
+            <div class="card">
+                <h3>Daily Quests</h3>
+                <p>Coming soon.</p>
+            </div>
+        </aside>
+
+    </div>
+
+</body>
+</html>
+
