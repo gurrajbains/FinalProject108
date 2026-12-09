@@ -128,6 +128,10 @@ input:focus {
     line-height: 1.5;
 }
 
+#message.error {
+    color: #b91c1c;
+}
+
 #message:empty {
     display: none;
 }

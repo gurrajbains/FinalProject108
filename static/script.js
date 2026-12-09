@@ -1,4 +1,6 @@
-﻿const postForm = document.getElementById("postForm");
+﻿showWelcome(document.getElementById("welcome"));
+
+const postForm = document.getElementById("postForm");
 const feed = document.getElementById("feed");
 
 postForm.addEventListener("submit", function(event) {
