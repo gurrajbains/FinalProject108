@@ -4,16 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Final Project</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='common.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='script.js') }}" defer></script>
 </head>
 
 <body>
 
     <header>
         <h2>Final Project</h2>
-        <span>Frontend Prototype</span>
-    <a href="index.html">Login / Register</a></header>
+        <span id="welcome">Welcome!</span>
+        <button type="button" onclick="logout()">Log Out</button>
+    </header>
 
     <div class="container">
 
@@ -88,4 +90,3 @@
 
 </body>
 </html>
-

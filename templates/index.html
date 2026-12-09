@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | Final Project</title>
-    <link rel="stylesheet" href="auth.css">
-    <script src="auth.js" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+    <script src="{{ url_for('static', filename='common.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='auth.js') }}" defer></script>
 </head>
 <body>
 
@@ -19,8 +20,8 @@
         <section class="auth-card">
 
             <div class="tabs">
-                <button id="loginTab" class="active">Login</button>
-                <button id="registerTab">Register</button>
+                <button type="button" id="loginTab" class="active">Login</button>
+                <button type="button" id="registerTab">Register</button>
             </div>
 
             <form id="loginForm">
@@ -71,9 +72,7 @@
             <p id="message" role="status"></p>
 
             <div class="demo">
-                <a href="feed.html">Continue to demo feed</a>
-                <p>Frontend prototype. Authentication is not connected.
-                   Do not enter real account credentials.</p>
+                <p>Class project. Please don't reuse a password from another site.</p>
             </div>
 
         </section>
