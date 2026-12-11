@@ -1,6 +1,10 @@
 
+from __future__ import annotations
+
+from sqlalchemy import func, inspect, or_, text
+
 import extensions
-from database_models import Comment, Post, User
+from database_models import Comment, Post, Reaction, User, isoTime
 
 
 # Create a user account and hash the password before storing it.
@@ -51,6 +55,85 @@ def createComment(
     )
 
     return comment
+
+
+# Add the profile columns to a database created before profiles existed.
+def upgradeDatabase(engine=None):
+    engine = engine or extensions.database.engine
+    inspector = inspect(engine)
+
+    if not inspector.has_table("user"):
+        return
+
+    existing = {column["name"] for column in inspector.get_columns("user")}
+
+    with engine.begin() as connection:
+        if "displayName" not in existing:
+            connection.execute(text('ALTER TABLE "user" ADD COLUMN displayName VARCHAR(50)'))
+        if "bio" not in existing:
+            connection.execute(text('ALTER TABLE "user" ADD COLUMN bio VARCHAR(300)'))
+
+
+# Find an account by username, ignoring upper/lower case.
+def findUser(username) -> User | None:
+    if not isinstance(username, str) or not username.strip():
+        return None
+    return User.query.filter(
+        func.lower(User.username) == username.strip().lower()
+    ).first()
+
+
+# Post, comment, and "likes received" totals for one user.
+def userStats(user: User) -> dict:
+    session = extensions.database.session
+    return {
+        "post_count": session.query(func.count(Post.id)).filter(
+            Post.userID == user.id
+        ).scalar(),
+        "comment_count": session.query(func.count(Comment.id)).filter(
+            Comment.userID == user.id
+        ).scalar(),
+        "likes_received": session.query(func.count(Reaction.id)).join(
+            Post, Reaction.postID == Post.id
+        ).filter(
+            Post.userID == user.id, Reaction.value == 1
+        ).scalar()
+    }
+
+
+# Everything the user has created, as JSON-safe data (for the settings download button).
+def exportData(user: User) -> dict:
+    posts = Post.query.filter_by(userID=user.id).order_by(Post.createdAt).all()
+    comments = Comment.query.filter_by(userID=user.id).order_by(Comment.createdAt).all()
+
+    return {
+        "account": {**user.toDict(private=True), "createdAt": isoTime(user.createdAt)},
+        "posts": [
+            {"id": p.id, "category": p.category, "content": p.content, "createdAt": isoTime(p.createdAt)}
+            for p in posts
+        ],
+        "comments": [
+            {"id": c.id, "postID": c.postID, "content": c.content, "createdAt": isoTime(c.createdAt)}
+            for c in comments
+        ]
+    }
+
+
+# Permanently remove a user and everything tied to them (the caller commits).
+def deleteAccount(user: User) -> None:
+    from quests import QuestClaim  # imported here to avoid a circular import
+
+    session = extensions.database.session
+
+    # Posts cascade to their comments and reactions.
+    for post in Post.query.filter_by(userID=user.id).all():
+        session.delete(post)
+    session.flush()
+
+    QuestClaim.query.filter_by(userID=user.id).delete()
+    Comment.query.filter_by(userID=user.id).delete()
+    Reaction.query.filter_by(userID=user.id).delete()
+    session.delete(user)
 
 
 # Check whether the database already contains example users.

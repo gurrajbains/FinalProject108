@@ -12,13 +12,16 @@
 <body class="analytics-page">
     <header>
         <h2>Final Project</h2>
-        <div class="analytics-header-actions"><span id="welcome">Welcome!</span><button type="button" onclick="logout()">Log Out</button></div>
+        <div class="header-right"><span id="welcome">Welcome!</span><a href="{{ url_for('settings') }}" class="header-link">Settings</a><button type="button" onclick="logout()">Log Out</button></div>
     </header>
     <div class="analytics-layout">
         <nav aria-label="Main navigation">
             <a href="{{ url_for('feed') }}">Home</a>
+            <a href="#">Explore</a>
             <a href="{{ url_for('quests_page') }}">Quests</a>
             <a href="{{ url_for('analytics_page') }}" aria-current="page">Analytics</a>
+            <a href="#">Messages</a>
+            <a href="{{ url_for('profile') }}">Profile</a>
         </nav>
         <main class="analytics-main">
             <div class="analytics-heading">

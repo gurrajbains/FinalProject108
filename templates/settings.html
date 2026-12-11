@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Settings | Final Project{% endblock %}
+{% block container_class %} no-aside{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='settings.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+    <h2>Settings</h2>
+
+    <section class="card settings-section">
+        <h3>Profile</h3>
+        <form id="profileForm" class="profile-edit" data-message="Profile saved.">
+            <label for="displayName">Display name</label>
+            <input id="displayName" class="field" type="text" maxlength="50">
+
+            <label for="bio">Bio</label>
+            <textarea id="bio" class="field" rows="3" maxlength="300"></textarea>
+
+            <div class="form-actions"><button type="submit">Save profile</button></div>
+            <p class="form-status" role="status" hidden></p>
+        </form>
+    </section>
+
+    <section class="card settings-section">
+        <h3>Account</h3>
+        <form id="accountForm" class="profile-edit" data-message="Account updated.">
+            <label for="username">Username</label>
+            <input id="username" class="field" type="text" minlength="3" maxlength="30" autocomplete="username">
+
+            <label for="email">Email</label>
+            <input id="email" class="field" type="email" maxlength="120" autocomplete="email">
+
+            <label for="accountPassword">Current password (required to save)</label>
+            <input id="accountPassword" class="field" type="password" autocomplete="current-password" required>
+
+            <div class="form-actions"><button type="submit">Save account</button></div>
+            <p class="form-status" role="status" hidden></p>
+        </form>
+    </section>
+
+    <section class="card settings-section">
+        <h3>Change password</h3>
+        <form id="passwordForm" class="profile-edit" data-message="Password changed.">
+            <label for="currentPassword">Current password</label>
+            <input id="currentPassword" class="field" type="password" autocomplete="current-password" required>
+
+            <label for="newPassword">New password (8-72 characters)</label>
+            <input id="newPassword" class="field" type="password" minlength="8" autocomplete="new-password" required>
+
+            <label for="confirmPassword">Confirm new password</label>
+            <input id="confirmPassword" class="field" type="password" minlength="8" autocomplete="new-password" required>
+
+            <div class="form-actions"><button type="submit">Change password</button></div>
+            <p class="form-status" role="status" hidden></p>
+        </form>
+    </section>
+
+    <section class="card settings-section">
+        <h3>Your data</h3>
+        <p class="muted">Download your account details, posts and comments as a JSON file.</p>
+        <div class="form-actions"><button type="button" id="exportButton" class="secondary">Download my data</button></div>
+        <p class="form-status" id="exportStatus" role="status" hidden></p>
+    </section>
+
+    <section class="card settings-section danger-zone">
+        <h3>Session</h3>
+        <div class="form-actions"><button type="button" class="secondary" onclick="logout()">Log out</button></div>
+    </section>
+
+    <section class="card settings-section danger-zone">
+        <h3>Delete account</h3>
+        <p class="muted">This permanently deletes your account, posts, comments, reactions and quest progress. It can't be undone.</p>
+        <form id="deleteForm" class="profile-edit">
+            <label for="deletePassword">Enter your password to confirm</label>
+            <input id="deletePassword" class="field" type="password" autocomplete="current-password" required>
+
+            <div class="form-actions"><button type="submit" class="danger">Delete my account</button></div>
+            <p class="form-status" role="status" hidden></p>
+        </form>
+    </section>
+{% endblock %}

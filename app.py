@@ -70,7 +70,9 @@ extensions.init_jwt(app)
 import database_functions
 from database_models import (
     CATEGORIES,
+    MAX_BIO_LENGTH,
     MAX_COMMENT_LENGTH,
+    MAX_DISPLAY_NAME_LENGTH,
     MAX_POST_LENGTH,
     Comment,
     Post,
@@ -313,6 +315,13 @@ def posts():
                 return error_response("Unknown category", 400)
             query = query.filter(Post.category == category)
 
+        # Only posts written by this username (used by profile pages).
+        author = request.args.get("author", "").strip().lower()
+        if author:
+            query = query.filter(
+                Post.author.has(func.lower(User.username) == author)
+            )
+
         # Pagination: only posts older than this id.
         before = request.args.get("before", type=int)
         if before:
@@ -475,6 +484,188 @@ def delete_comment(comment_id):
     return jsonify({"message": "Comment deleted"})
 
 
+# ---------------------------------------------------------------------------
+# Profile and account settings
+# ---------------------------------------------------------------------------
+
+# True when the password in the request matches the signed-in user's password.
+def password_matches(user, password):
+    return isinstance(password, str) and extensions.bcrypt.check_password_hash(
+        user.password, password
+    )
+
+
+# Public profile data with stats. The email is only included for the owner.
+def profile_dict(target, viewer):
+    is_me = target.id == viewer.id
+    data = target.toDict(private=is_me)
+    data.update(database_functions.userStats(target))
+    data["isMe"] = is_me
+    data["joinedAt"] = isoTime(target.createdAt)
+    return data
+
+
+# Show one member's profile (username lookup ignores upper/lower case).
+@app.route("/api/users/<username>")
+@login_required
+def user_profile(username):
+    target = database_functions.findUser(username)
+    if target is None:
+        return error_response("User not found", 404)
+    return jsonify(profile_dict(target, current_user()))
+
+
+# Let users change their own display name and bio. An empty string clears a field.
+@app.route("/api/me/profile", methods=["PATCH"])
+@login_required
+def update_profile():
+    user = current_user()
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return error_response("Request body must be JSON", 400)
+
+    limits = {
+        "displayName": MAX_DISPLAY_NAME_LENGTH,
+        "bio": MAX_BIO_LENGTH
+    }
+    updates = {}
+
+    for field, limit in limits.items():
+        if field not in data:
+            continue
+        value = text_field(data, field)
+        if value is None:
+            return error_response(f"{field} must be text", 400)
+        if len(value) > limit:
+            return error_response(
+                f"{field} must be {limit} characters or fewer", 400
+            )
+        updates[field] = value or None
+
+    if not updates:
+        return error_response("Nothing to update", 400)
+
+    for field, value in updates.items():
+        setattr(user, field, value)
+    extensions.database.session.commit()
+
+    return jsonify(profile_dict(user, user))
+
+
+# Change username and/or email. The current password is required.
+@app.route("/api/me/account", methods=["PATCH"])
+@login_required
+def update_account():
+    user = current_user()
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return error_response("Request body must be JSON", 400)
+
+    if not password_matches(user, data.get("currentPassword")):
+        return error_response("Current password is incorrect", 403)
+
+    username = text_field(data, "username")
+    email = text_field(data, "email")
+    if username is None and email is None:
+        return error_response("Nothing to update", 400)
+
+    if username is not None and username != user.username:
+        if not USERNAME_PATTERN.fullmatch(username):
+            return error_response(
+                "Username must be 3-30 letters, numbers, or underscores", 400
+            )
+        taken = User.query.filter(
+            func.lower(User.username) == username.lower(),
+            User.id != user.id
+        ).first()
+        if taken:
+            return error_response("That username is taken", 409)
+        user.username = username
+
+    if email is not None:
+        email = email.lower()
+        if len(email) > 120 or not EMAIL_PATTERN.fullmatch(email):
+            return error_response("A valid email is required", 400)
+        if User.query.filter(User.email == email, User.id != user.id).first():
+            return error_response("That email is already registered", 409)
+        user.email = email
+
+    try:
+        extensions.database.session.commit()
+    except IntegrityError:
+        extensions.database.session.rollback()
+        return error_response("That username or email is already registered", 409)
+
+    response = jsonify(profile_dict(user, user))
+    # The login cookie is tied to the username, so issue a new one.
+    set_access_cookies(response, create_access_token(identity=user.username))
+    return response
+
+
+# Change the password. The current password is required.
+@app.route("/api/me/password", methods=["POST"])
+@login_required
+def change_password():
+    user = current_user()
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return error_response("Request body must be JSON", 400)
+
+    if not password_matches(user, data.get("currentPassword")):
+        return error_response("Current password is incorrect", 403)
+
+    new_password = data.get("newPassword")
+    if (
+        not isinstance(new_password, str)
+        or len(new_password) < 8
+        or len(new_password.encode("utf-8")) > MAX_PASSWORD_BYTES
+    ):
+        return error_response("New password must be 8 to 72 characters", 400)
+
+    if new_password == data.get("currentPassword"):
+        return error_response("New password must be different", 400)
+
+    user.password = extensions.bcrypt.generate_password_hash(
+        new_password
+    ).decode("utf-8")
+    extensions.database.session.commit()
+    return jsonify({"message": "Password changed"})
+
+
+# Download everything the user has created as JSON.
+@app.route("/api/me/export")
+@login_required
+def export_account():
+    response = jsonify(database_functions.exportData(current_user()))
+    response.headers["Content-Disposition"] = (
+        'attachment; filename="my-data.json"'
+    )
+    return response
+
+
+# Permanently delete the account and everything it owns. Password required.
+@app.route("/api/me", methods=["DELETE"])
+@login_required
+def delete_account():
+    user = current_user()
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict) or not password_matches(
+        user, data.get("password")
+    ):
+        return error_response("Password is incorrect", 403)
+
+    database_functions.deleteAccount(user)
+    extensions.database.session.commit()
+
+    response = jsonify({"message": "Account deleted"})
+    unset_jwt_cookies(response)
+    return response
+
+
 # Return the signed-in user for a page request, or None (no cookie, expired, or invalid).
 def logged_in_user():
     try:
@@ -503,6 +694,50 @@ def feed():
     return render_template("feed.html")
 
 
+# The signed-in user, made available to the shared layout (templates/base.html).
+@app.context_processor
+def template_context():
+    user = logged_in_user()
+    if user is None:
+        return {"me": {"id": None, "username": "", "displayName": ""}}
+    return {
+        "me": {
+            "id": user.id,
+            "username": user.username,
+            "displayName": user.name
+        }
+    }
+
+
+# Account settings page (profile, username/email, password, data, delete).
+@app.route("/settings")
+def settings():
+    if logged_in_user() is None:
+        return redirect(url_for("index"))
+    return render_template("settings.html", active_page="settings")
+
+
+# The profile page: your own, or another member's at /profile/<username>.
+@app.route("/profile")
+@app.route("/profile/<username>")
+def profile(username=None):
+    user = logged_in_user()
+    if user is None:
+        return redirect(url_for("index"))
+
+    target = user if username is None else database_functions.findUser(username)
+    if target is None:
+        return render_template(
+            "profile.html", active_page="profile", profile_username=None
+        ), 404
+
+    return render_template(
+        "profile.html",
+        active_page="profile",
+        profile_username=target.username
+    )
+
+
 # Register daily quests before create_all() builds the database tables.
 from quests import register_quest_routes
 register_quest_routes(app, login_required, current_user, logged_in_user)
@@ -516,6 +751,7 @@ register_analytics_routes(app, login_required, current_user, logged_in_user)
 if __name__ == "__main__":
     with app.app_context():
         extensions.database.create_all()
+        database_functions.upgradeDatabase()  # add newer columns to older databases
 
         if not database_functions.exampleDataExists():
             database_functions.initExampleData()
