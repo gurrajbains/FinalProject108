@@ -135,3 +135,23 @@ article p {
         display: none;
     }
 }
+
+
+/* Header: welcome text, Settings button and Log Out sit together on the right. */
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.header-right a.header-link {
+    color: #222;
+    text-decoration: none;
+    padding: 8px 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    background: #f5f5f5;
+}
+
+.header-right a.header-link:hover,
+.header-right a.header-link.active { background: #dbeafe; color: #1d4ed8; }

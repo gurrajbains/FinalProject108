@@ -188,6 +188,157 @@ class ApiTests(unittest.TestCase):
         self.assertEqual(self.user.get("/").status_code, 200)
 
     # --- sample data ---
+    # --- profile and settings ---
+    def test_profile_update(self):
+        register(self.user)
+        me = self.user.get("/api/me").get_json()
+        self.assertEqual((me["name"], me["displayName"], me["bio"]), ("alice", "", ""))
+
+        ok = self.user.patch("/api/me/profile", json={"displayName": "  Alice J  ", "bio": "Hello"})
+        self.assertEqual(ok.status_code, 200)
+        self.assertEqual(ok.get_json()["name"], "Alice J")
+        self.assertEqual(self.user.get("/api/me").get_json()["bio"], "Hello")
+
+        self.assertEqual(self.user.patch("/api/me/profile", json={"displayName": "x" * 51}).status_code, 400)
+        self.assertEqual(self.user.patch("/api/me/profile", json={"bio": "x" * 301}).status_code, 400)
+        self.assertEqual(self.user.patch("/api/me/profile", json={"bio": 5}).status_code, 400)
+        self.assertEqual(self.user.patch("/api/me/profile", json={}).status_code, 400)
+
+        cleared = self.user.patch("/api/me/profile", json={"displayName": ""}).get_json()
+        self.assertEqual(cleared["name"], "alice")  # falls back to the username
+        self.assertEqual(Browser().patch("/api/me/profile", json={"bio": "x"}).status_code, 401)
+
+    def test_profile_view_stats_and_privacy(self):
+        register(self.user)
+        self.user.patch("/api/me/profile", json={"displayName": "Alice J", "bio": "Hello there"})
+        post = self.user.post("/api/posts", json={"category": "General", "content": "hi"}).get_json()
+        bob = Browser()
+        register(bob, "bob")
+        bob.post(f"/api/posts/{post['id']}/reaction", json={"value": 1})
+        bob.post(f"/api/posts/{post['id']}/comments", json={"content": "nice"})
+
+        own = self.user.get("/api/users/alice").get_json()
+        self.assertTrue(own["isMe"])
+        self.assertEqual(own["email"], "alice@example.com")
+        self.assertEqual((own["post_count"], own["likes_received"]), (1, 1))
+
+        seen = bob.get("/api/users/ALICE").get_json()  # lookup ignores case
+        self.assertFalse(seen["isMe"])
+        self.assertEqual((seen["name"], seen["bio"]), ("Alice J", "Hello there"))
+        self.assertEqual(bob.get("/api/users/bob").get_json()["comment_count"], 1)
+        self.assertNotIn("email", seen)  # emails are private
+        self.assertEqual(bob.get("/api/users/nobody").status_code, 404)
+        self.assertEqual(Browser().get("/api/users/alice").status_code, 401)
+
+        author = bob.get("/api/posts").get_json()["posts"][0]["author"]
+        self.assertNotIn("email", author)
+
+    def test_posts_author_filter(self):
+        register(self.user)
+        bob = Browser()
+        register(bob, "bob")
+        self.user.post("/api/posts", json={"category": "General", "content": "from alice"})
+        bob.post("/api/posts", json={"category": "General", "content": "from bob"})
+        found = self.user.get("/api/posts?author=BOB").get_json()["posts"]
+        self.assertEqual([p["content"] for p in found], ["from bob"])
+        self.assertEqual(self.user.get("/api/posts?author=nobody").get_json()["posts"], [])
+
+    def test_profile_pages(self):
+        self.assertEqual(self.user.get("/profile").status_code, 302)
+        register(self.user)
+        register(Browser(), "bob")
+        self.assertEqual(self.user.get("/profile").status_code, 200)
+        page = self.user.get("/profile/bob")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b'PROFILE_USERNAME = "bob"', page.data)
+        self.assertEqual(self.user.get("/profile/nobody").status_code, 404)
+
+    def test_change_password(self):
+        register(self.user)
+        bad = self.user.post("/api/me/password", json={"currentPassword": "wrong", "newPassword": "newpassword1"})
+        self.assertEqual(bad.status_code, 403)
+        short = self.user.post("/api/me/password", json={"currentPassword": "password123", "newPassword": "short"})
+        self.assertEqual(short.status_code, 400)
+        same = self.user.post("/api/me/password", json={"currentPassword": "password123", "newPassword": "password123"})
+        self.assertEqual(same.status_code, 400)
+        ok = self.user.post("/api/me/password", json={"currentPassword": "password123", "newPassword": "newpassword1"})
+        self.assertEqual(ok.status_code, 200)
+
+        other = Browser()
+        self.assertEqual(other.post("/api/login", json={"username": "alice", "password": "password123"}).status_code, 401)
+        self.assertEqual(other.post("/api/login", json={"username": "alice", "password": "newpassword1"}).status_code, 200)
+
+    def test_change_username_and_email(self):
+        register(self.user)
+        register(Browser(), "bob")
+
+        self.assertEqual(self.user.patch("/api/me/account", json={"username": "alice2"}).status_code, 403)
+        taken = self.user.patch("/api/me/account", json={"username": "BOB", "currentPassword": "password123"})
+        self.assertEqual(taken.status_code, 409)
+        email_taken = self.user.patch("/api/me/account", json={"email": "bob@example.com", "currentPassword": "password123"})
+        self.assertEqual(email_taken.status_code, 409)
+        invalid = self.user.patch("/api/me/account", json={"username": "no spaces", "currentPassword": "password123"})
+        self.assertEqual(invalid.status_code, 400)
+
+        ok = self.user.patch("/api/me/account", json={
+            "username": "alice2", "email": "New@Example.com", "currentPassword": "password123"})
+        self.assertEqual(ok.status_code, 200)
+        me = self.user.get("/api/me").get_json()  # the session keeps working under the new username
+        self.assertEqual((me["username"], me["email"]), ("alice2", "new@example.com"))
+
+    def test_export_and_delete_account(self):
+        register(self.user)
+        bob = Browser()
+        register(bob, "bob")
+        alice_post = self.user.post("/api/posts", json={"category": "General", "content": "alice post"}).get_json()
+        bob_post = bob.post("/api/posts", json={"category": "General", "content": "bob post"}).get_json()
+        self.user.post(f"/api/posts/{bob_post['id']}/comments", json={"content": "hi bob"})
+        self.user.post(f"/api/posts/{bob_post['id']}/reaction", json={"value": 1})
+        bob.post(f"/api/posts/{alice_post['id']}/comments", json={"content": "hi alice"})
+        day = self.user.get("/api/quests").get_json()["day"]
+        self.assertEqual(self.user.post("/api/quests/post/claim", json={"day": day}).status_code, 200)
+
+        data = self.user.get("/api/me/export").get_json()
+        self.assertEqual(data["account"]["username"], "alice")
+        self.assertEqual((len(data["posts"]), len(data["comments"])), (1, 1))
+        self.assertNotIn("password", data["account"])
+
+        def delete(password):
+            return self.user.client.delete("/api/me", json={"password": password}, headers=self.user._headers())
+
+        self.assertEqual(delete("nope").status_code, 403)
+        self.assertEqual(delete("password123").status_code, 200)
+        self.assertEqual(self.user.get("/api/me").status_code, 401)
+        self.assertEqual(Browser().post("/api/login", json={"username": "alice", "password": "password123"}).status_code, 401)
+
+        # Bob's data is intact; nothing of Alice's remains.
+        posts = bob.get("/api/posts").get_json()["posts"]
+        self.assertEqual([p["content"] for p in posts], ["bob post"])
+        self.assertEqual((posts[0]["comment_count"], posts[0]["likes"]), (0, 0))
+        with backend.app.app_context():
+            from quests import QuestClaim
+            self.assertEqual(QuestClaim.query.count(), 0)
+
+    def test_settings_page_and_csrf(self):
+        self.assertEqual(self.user.get("/settings").status_code, 302)
+        register(self.user)
+        page = self.user.get("/settings")
+        self.assertEqual(page.status_code, 200)
+        self.assertIn(b"Delete account", page.data)
+        self.assertIn(b'href="/settings"', self.user.get("/feed").data)
+        no_csrf = self.user.post("/api/me/password", json={"currentPassword": "password123", "newPassword": "newpassword1"}, csrf=False)
+        self.assertEqual(no_csrf.status_code, 401)
+
+    def test_upgrade_adds_missing_columns(self):
+        from sqlalchemy import create_engine, inspect, text
+        engine = create_engine("sqlite://")
+        with engine.begin() as connection:
+            connection.execute(text('CREATE TABLE "user" (id INTEGER PRIMARY KEY, username VARCHAR(30))'))
+        database_functions.upgradeDatabase(engine)
+        columns = {c["name"] for c in inspect(engine).get_columns("user")}
+        self.assertTrue({"displayName", "bio"} <= columns)
+        database_functions.upgradeDatabase(engine)  # safe to run twice
+
     def test_example_data(self):
         with backend.app.app_context():
             self.assertFalse(database_functions.exampleDataExists())

@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | Final Project{% endblock %}
+{% block container_class %} no-aside{% endblock %}
+
+{% block scripts %}
+    {% if profile_username %}
+    <script>window.PROFILE_USERNAME = {{ profile_username|tojson }};</script>
+    <script src="{{ url_for('static', filename='profile.js') }}" defer></script>
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+    {% if not profile_username %}
+        <div class="card">
+            <h2>User not found</h2>
+            <p>There is no member with that username.</p>
+            <p><a href="{{ url_for('feed') }}">Back to Home</a></p>
+        </div>
+    {% else %}
+        <section id="profileCard" class="card profile-card">
+            <div id="profileAvatar"></div>
+
+            <div class="profile-info">
+                <h2 id="profileName">Loading...</h2>
+                <div id="profileHandle" class="handle"></div>
+                <p id="profileBio" class="profile-bio"></p>
+                <div id="profileJoined" class="muted"></div>
+
+                <div class="stats">
+                    <div class="stat"><strong id="statPosts">0</strong> Posts</div>
+                    <div class="stat"><strong id="statComments">0</strong> Comments</div>
+                    <div class="stat"><strong id="statLikes">0</strong> Likes received</div>
+                </div>
+
+                <div id="profileActions" class="form-actions"></div>
+
+                <form id="editForm" class="profile-edit" hidden>
+                    <label for="editName">Display name</label>
+                    <input id="editName" class="field" type="text" maxlength="50">
+
+                    <label for="editBio">Bio</label>
+                    <textarea id="editBio" class="field" rows="3" maxlength="300"></textarea>
+
+                    <div class="form-actions">
+                        <button type="submit">Save</button>
+                        <button type="button" id="cancelEdit" class="secondary">Cancel</button>
+                    </div>
+                    <p id="editError" class="error" role="alert" hidden></p>
+                </form>
+            </div>
+        </section>
+
+        <h3 id="postsHeading">Posts</h3>
+        <section id="profilePosts"></section>
+        <button type="button" id="loadMore" class="secondary" hidden>Load more</button>
+    {% endif %}
+{% endblock %}

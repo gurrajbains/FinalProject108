@@ -1,0 +1,155 @@
+/* Extra styles for the Profile and Settings pages. style.css is left unchanged; this file loads after it. */
+
+[hidden] { display: none !important; }
+
+.muted { color: #777; }
+.error { color: #b91c1c; }
+
+.empty {
+    color: #777;
+    text-align: center;
+    padding: 20px;
+}
+
+/* ----- Header and navigation ----- */
+nav a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+nav a.active {
+    background: #dbeafe;
+    color: #1d4ed8;
+    font-weight: bold;
+}
+
+
+.container.no-aside { grid-template-columns: 180px minmax(0, 1fr); }
+
+@media (max-width: 850px) {
+    .container.no-aside { grid-template-columns: 140px minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+    .container.no-aside { grid-template-columns: 1fr; }
+}
+
+/* ----- Shared form pieces ----- */
+.field {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font: inherit;
+}
+
+button.secondary {
+    background: #f5f5f5;
+}
+
+button.danger {
+    color: #b91c1c;
+}
+
+.plain-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.plain-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+}
+
+.plain-list a { color: #2563eb; text-decoration: none; }
+
+/* ----- Avatars ----- */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    color: white;
+    font-weight: bold;
+}
+
+.avatar.small { width: 32px; height: 32px; font-size: 14px; }
+.avatar.large { width: 88px; height: 88px; font-size: 36px; }
+
+/* ----- Posts and comments ----- */
+.post-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+}
+
+.post-who small { margin-top: 0; }
+
+.post-author {
+    color: #222;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.post-author:hover { text-decoration: underline; }
+
+.actions button.active {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: white;
+}
+
+.comments {
+    border-top: 1px solid #eee;
+    margin-top: 12px;
+    padding-top: 10px;
+}
+
+.comment {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.comment-text { flex: 1; overflow-wrap: anywhere; }
+.comment-text a { color: #222; font-weight: bold; text-decoration: none; }
+.comment-text small { display: inline; margin: 0 0 0 6px; }
+
+.comment-form { display: flex; gap: 8px; margin-top: 8px; }
+
+/* ----- Profile ----- */
+.profile-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 20px;
+}
+
+.profile-info { flex: 1; min-width: 220px; }
+.profile-info h2 { margin: 0; }
+.handle { color: #777; margin-bottom: 8px; }
+.profile-bio { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.stats { display: flex; flex-wrap: wrap; gap: 24px; margin: 14px 0; }
+.stat strong { display: block; font-size: 22px; }
+
+.profile-edit label {
+    display: block;
+    font-size: 14px;
+    margin: 12px 0 6px;
+}
+
+/* ----- Settings ----- */
+.settings-section { margin-bottom: 16px; }
+.settings-section h3 { margin-top: 0; }
+.danger-zone h3 { color: #b91c1c; }
+.form-status { margin: 10px 0 0; }
+.form-status.success { color: #15803d; }

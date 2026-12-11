@@ -7,6 +7,8 @@ from extensions import database
 CATEGORIES = ["Class Project", "Personal Project", "Homework", "General"]
 MAX_POST_LENGTH = 1000
 MAX_COMMENT_LENGTH = 500
+MAX_DISPLAY_NAME_LENGTH = 50
+MAX_BIO_LENGTH = 300
 
 
 # Store the current UTC time without a timezone so SQLite can save it.
@@ -36,15 +38,26 @@ class User(database.Model):
     createdAt = database.Column(
         database.DateTime, default=utcNow, nullable=False
     )
+    displayName = database.Column(database.String(50), nullable=True)
+    bio = database.Column(database.String(300), nullable=True)
 
     def __repr__(self):
         return f"<User {self.username}>"
 
+    # The name shown in the UI: the display name if set, otherwise the username.
+    @property
+    def name(self):
+        return self.displayName or self.username
+
     # Convert a user record to JSON-safe data without the password.
+    # The email address is only included for the account owner (private=True).
     def toDict(self, private=False):
         data = {
             "id": self.id,
-            "username": self.username
+            "username": self.username,
+            "name": self.name,
+            "displayName": self.displayName or "",
+            "bio": self.bio or ""
         }
         if private:
             data["email"] = self.email
