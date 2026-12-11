@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Quests | Final Project</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='quests.css') }}">
+    <script src="{{ url_for('static', filename='common.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='quests.js') }}" defer></script>
+</head>
+<body>
+    <header>
+        <h2>Final Project</h2>
+        <span id="welcome">Welcome!</span>
+        <button type="button" onclick="logout()">Log Out</button>
+    </header>
+    <div class="container">
+        <nav>
+            <a href="{{ url_for('feed') }}">Home</a>
+            <a href="{{ url_for('quests_page') }}" aria-current="page">Quests</a>
+            <a href="{{ url_for('analytics_page') }}">Analytics</a>
+        </nav>
+        <main>
+            <h2>Daily Quests</h2>
+            <p>Earn XP by sharing progress and joining discussions.</p>
+            <section class="card quest-level">
+                <h3 id="questLevel">Your level</h3>
+                <p id="questXP">Loading XP...</p>
+                <progress id="levelProgress" max="100" value="0" aria-label="Level progress"></progress>
+            </section>
+            <p id="questDay"></p>
+            <button id="refreshQuests" type="button">Refresh progress</button>
+            <p id="questMessage" role="status" aria-live="polite"></p>
+            <section id="questList" aria-label="Daily objectives"></section>
+        </main>
+        <aside class="card quest-info">
+            <h3>How quests work</h3>
+            <p>Complete objectives in the community feed, then claim your XP here. Quests reset at midnight UTC. Earn 100 XP to reach each new level.</p>
+            <a href="{{ url_for('feed') }}">Go to the feed</a>
+        </aside>
+    </div>
+</body>
+</html>

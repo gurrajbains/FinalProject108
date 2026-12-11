@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
     <script src="{{ url_for('static', filename='common.js') }}" defer></script>
     <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='quests.js') }}" defer></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='feed-api.css') }}">
 </head>
 
 <body>
@@ -20,10 +22,10 @@
     <div class="container">
 
         <nav>
-            <a href="#">Home</a>
+            <a href="{{ url_for('feed') }}" aria-current="page">Home</a>
             <a href="#">Explore</a>
-            <a href="#">Quests</a>
-            <a href="#">Analytics</a>
+            <a href="{{ url_for('quests_page') }}">Quests</a>
+            <a href="{{ url_for('analytics_page') }}">Analytics</a>
             <a href="#">Messages</a>
             <a href="#">Profile</a>
         </nav>
@@ -34,13 +36,13 @@
 
             <form id="postForm" class="card">
 
-                <textarea id="postContent"
+                <textarea id="postContent" maxlength="1000" aria-label="Post content"
                     placeholder="Share your progress..."
                     required></textarea>
 
                 <div class="form-actions">
 
-                    <select id="category">
+                    <select id="category" aria-label="Post category">
                         <option>Class Project</option>
                         <option>Personal Project</option>
                         <option>Homework</option>
@@ -53,21 +55,20 @@
 
             </form>
 
-            <section id="feed">
-
-                <article class="card">
-                    <strong>Example User</strong>
-                    <small>Class Project</small>
-                    <p>Started working on our final project.</p>
-
-                    <div class="actions">
-                        <button type="button">Like</button>
-                        <button type="button">Dislike</button>
-                        <button type="button">Comment</button>
-                    </div>
-                </article>
-
-            </section>
+            <div class="card">
+                <label for="feedCategory">Filter by category</label>
+                <select id="feedCategory">
+                    <option value="">All categories</option>
+                    <option>Class Project</option>
+                    <option>Personal Project</option>
+                    <option>Homework</option>
+                    <option>General</option>
+                </select>
+            </div>
+            <p id="feedStatus" role="status" aria-live="polite"></p>
+            <section id="feed" aria-label="Community posts"></section>
+            <button id="loadMore" type="button" hidden>Load more</button>
+            <div id="feedEnd" aria-hidden="true"></div>
 
         </main>
 
@@ -82,7 +83,8 @@
 
             <div class="card">
                 <h3>Daily Quests</h3>
-                <p>Coming soon.</p>
+                <p id="questSummary" aria-live="polite">Loading quests...</p>
+                <a href="{{ url_for('quests_page') }}">View quests</a>
             </div>
         </aside>
 

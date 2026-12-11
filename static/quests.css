@@ -1,0 +1,10 @@
+nav a[aria-current="page"] { background: #e3e6ea; font-weight: bold; }
+.quest-level progress, .quest-card progress { width: 100%; accent-color: #2563eb; }
+.quest-card h3 { margin: 0; }
+.quest-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.quest-reward { color: #2856a4; font-weight: bold; white-space: nowrap; }
+.quest-card button { margin-top: 8px; }
+.quest-card button:not(:disabled) { background: #2563eb; color: white; border-color: #2563eb; }
+.quest-card button:disabled { cursor: default; opacity: .65; }
+.quest-info { align-self: start; line-height: 1.5; }
+#questMessage { color: #444; min-height: 1em; }

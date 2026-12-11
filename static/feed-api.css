@@ -1,0 +1,10 @@
+[hidden] { display: none !important; }
+.feed-post .actions button[aria-pressed="true"] { background: #2563eb; color: white; border-color: #2563eb; }
+.feed-post button:disabled { opacity: .6; cursor: default; }
+.comment-area { border-top: 1px solid #ddd; margin-top: 15px; padding-top: 10px; }
+.feed-comment { border-bottom: 1px solid #eee; padding: 10px 0; }
+.comment-form { margin-top: 15px; }
+.comment-form textarea { min-height: 60px; }
+#feedStatus { color: #555; font-size: 14px; }
+#loadMore { margin-bottom: 12px; }
+#feedEnd { height: 1px; }

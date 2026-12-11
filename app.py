@@ -486,8 +486,8 @@ def logged_in_user():
 
 # Render the frontend pages from the templates folder.
 # Signed-in users skip the login page.
-@app.route("/")
 @app.route("/index.html")
+@app.route("/")
 def index():
     if logged_in_user():
         return redirect(url_for("feed"))
@@ -501,6 +501,15 @@ def feed():
     if logged_in_user() is None:
         return redirect(url_for("index"))
     return render_template("feed.html")
+
+
+# Register daily quests before create_all() builds the database tables.
+from quests import register_quest_routes
+register_quest_routes(app, login_required, current_user, logged_in_user)
+
+# Register the activity analytics page and API.
+from analytics import register_analytics_routes
+register_analytics_routes(app, login_required, current_user, logged_in_user)
 
 
 # Create tables and sample data if needed, then start Flask.

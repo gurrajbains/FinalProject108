@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics | Final Project</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='analytics.css') }}">
+    <script src="{{ url_for('static', filename='common.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='analytics.js') }}" defer></script>
+</head>
+<body class="analytics-page">
+    <header>
+        <h2>Final Project</h2>
+        <div class="analytics-header-actions"><span id="welcome">Welcome!</span><button type="button" onclick="logout()">Log Out</button></div>
+    </header>
+    <div class="analytics-layout">
+        <nav aria-label="Main navigation">
+            <a href="{{ url_for('feed') }}">Home</a>
+            <a href="{{ url_for('quests_page') }}">Quests</a>
+            <a href="{{ url_for('analytics_page') }}" aria-current="page">Analytics</a>
+        </nav>
+        <main class="analytics-main">
+            <div class="analytics-heading">
+                <div><p class="eyebrow">YOUR PROGRESS</p><h1>Activity overview</h1><p>See how your contributions and daily quests add up.</p></div>
+                <button id="refreshAnalytics" type="button">Refresh</button>
+            </div>
+            <p id="analyticsStatus" role="status" aria-live="polite">Loading your analytics...</p>
+            <div id="analyticsData" hidden>
+                <section class="analytics-hero" aria-label="Experience and level">
+                    <div><p class="eyebrow">YOUR LEVEL</p><h2 id="analyticsLevel">—</h2><p id="analyticsXP"></p></div>
+                    <div><p id="analyticsLevelDetail"></p><progress id="analyticsLevelProgress" aria-label="Progress toward next level" value="0" max="100"></progress><a href="{{ url_for('quests_page') }}">View daily quests &rarr;</a></div>
+                </section>
+                <div class="analytics-section-title"><h2>Lifetime totals</h2><span>All time</span></div>
+                <section id="analyticsMetrics" class="analytics-metrics" aria-label="Lifetime statistics"></section>
+                <div class="analytics-section-title analytics-period"><div><h2>Activity breakdown</h2><p id="analyticsRange"></p></div><label for="analyticsDays">Period <select id="analyticsDays"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></label></div>
+                <div class="analytics-charts">
+                    <section class="analytics-panel">
+                        <h3>Daily activity</h3><p>Posts, comments and claimed quests</p>
+                        <div class="analytics-legend"><span class="legend-posts">Posts</span><span class="legend-comments">Comments</span><span class="legend-quests">Quests</span></div>
+                        <div id="analyticsChart" class="analytics-chart-scroll"></div>
+                        <details class="analytics-details"><summary>View daily values and XP</summary><div class="analytics-table-wrap"><table><thead><tr><th scope="col">Date (UTC)</th><th scope="col">Posts</th><th scope="col">Comments</th><th scope="col">Quests</th><th scope="col">XP</th></tr></thead><tbody id="analyticsRows"></tbody></table></div></details>
+                    </section>
+                    <section class="analytics-panel"><h3>Posts by category</h3><p>Where you spent your posting activity in this period.</p><div id="analyticsCategories"></div><p id="analyticsCategoryTotal" class="analytics-note"></p></section>
+                </div>
+                <p class="analytics-note">Activity uses UTC dates. Deleted posts and comments no longer count. Quest totals include claimed rewards only; reaction totals reflect current votes from other users.</p>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
