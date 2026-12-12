@@ -47,11 +47,17 @@ async function runAction(control, action) {
 function renderPost(post) {
     const card = element('article', undefined, 'card feed-post');
     card.dataset.postId = post.id;
-    const author = element('strong', post.author.username);
-    const details = element('small', `${post.category} · ${displayTime(post.createdAt)}`);
-    const content = element('p', post.content);
-    const actions = element('div', undefined, 'actions');
-    const commentArea = element('section', undefined, 'comment-area');
+    const author = element('strong');
+    const authorLink = element('a', post.author.username);
+    authorLink.href = `/profile/${encodeURIComponent(post.author.username)}`;
+     // Adds reference to the author's profile page when clicked and we encode the username to ensure it is safe for use in a URL :)
+
+        author.appendChild(authorLink);
+            const details = element('small', `${post.category} · ${displayTime(post.createdAt)}`);
+            const content = element('p', post.content);
+            const actions = element('div', undefined, 'actions');
+            const commentArea = element('section', undefined, 'comment-area');
+
     commentArea.hidden = true;
     let reacting = false;
     const like = button('', () => react(1));
@@ -205,7 +211,7 @@ postForm.addEventListener('submit', event => {
         await resetFeed();
     });
 });
-async function initializeFeed() {
+async function initializeFeed(){
     try {
         const user = await api('/api/me');
         currentUserId = user.id;

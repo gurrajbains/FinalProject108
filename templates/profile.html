@@ -31,10 +31,28 @@
                     <div class="stat"><strong id="statPosts">0</strong> Posts</div>
                     <div class="stat"><strong id="statComments">0</strong> Comments</div>
                     <div class="stat"><strong id="statLikes">0</strong> Likes received</div>
+                    <div class="stat"><strong id="statFollowers">0</strong> Followers</div>
+                    <div class="stat"><strong id="statFollowing">0</strong> Following</div>
                 </div>
 
                 <div id="profileActions" class="form-actions"></div>
+                    <!-- Displays errors when following or unfollowing a user but really should be improved  such as immediately removed as it dont need to give an error message -->
+                        <p id="followError" class="error" role="alert" hidden></p>
 
+                        <!-- Displays the accounts following the user and the accounts they follow -->
+                        <div class="profile-connections" id="profileConnections" hidden>
+
+                            <details id="followersDetails">
+                                <summary>View followers</summary>
+                                <ul id="followersList" class="plain-list"></ul>
+                            </details>
+
+                            <details id="followingDetails">
+                                <summary>View following</summary>
+                                <ul id="followingList" class="plain-list"></ul>
+                            </details>
+
+                        </div>
                 <form id="editForm" class="profile-edit" hidden>
                     <label for="editName">Display name</label>
                     <input id="editName" class="field" type="text" maxlength="50">

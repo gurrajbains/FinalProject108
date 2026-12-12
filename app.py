@@ -495,11 +495,14 @@ def password_matches(user, password):
     )
 
 
-# Public profile data with stats. The email is only included for the owner.
+# The public profile data and stats for a user; Addded following count as well with followStats function
 def profile_dict(target, viewer):
     is_me = target.id == viewer.id
     data = target.toDict(private=is_me)
+    # Put update functions/ operations here
     data.update(database_functions.userStats(target))
+    #data.update(database_functions.followStats(target.id,viewer.id))
+    data.update(follow_stats(target.id, viewer.id))
     data["isMe"] = is_me
     data["joinedAt"] = isoTime(target.createdAt)
     return data
@@ -694,7 +697,7 @@ def feed():
     return render_template("feed.html")
 
 
-# The signed-in user, made available to the shared layout (templates/base.html).
+# The signed-in user iis redirected to their own profile page
 @app.context_processor
 def template_context():
     user = logged_in_user()
@@ -708,7 +711,6 @@ def template_context():
         }
     }
 
-
 # Account settings page (profile, username/email, password, data, delete).
 @app.route("/settings")
 def settings():
@@ -717,7 +719,7 @@ def settings():
     return render_template("settings.html", active_page="settings")
 
 
-# The profile page: your own, or another member's at /profile/<username>.
+# The profile page: your own, or another member's at /pr
 @app.route("/profile")
 @app.route("/profile/<username>")
 def profile(username=None):
@@ -728,14 +730,9 @@ def profile(username=None):
     target = user if username is None else database_functions.findUser(username)
     if target is None:
         return render_template(
-            "profile.html", active_page="profile", profile_username=None
-        ), 404
+            "profile.html", active_page="profile", profile_username=None), 404
 
-    return render_template(
-        "profile.html",
-        active_page="profile",
-        profile_username=target.username
-    )
+    return render_template("profile.html",active_page="profile",profile_username=target.username)
 
 
 # Register daily quests before create_all() builds the database tables.
@@ -745,8 +742,8 @@ register_quest_routes(app, login_required, current_user, logged_in_user)
 # Register the activity analytics page and API.
 from analytics import register_analytics_routes
 register_analytics_routes(app, login_required, current_user, logged_in_user)
-
-
+from following import follow_stats, register_follow_routes
+register_follow_routes(app, login_required, current_user)
 # Create tables and sample data if needed, then start Flask.
 if __name__ == "__main__":
     with app.app_context():
@@ -758,5 +755,5 @@ if __name__ == "__main__":
 
     app.run(
         debug=os.getenv("FLASK_DEBUG", "0") == "1",
-        port=int(os.getenv("PORT", "8080")),
+        port=int(os.getenv("PORT", "8080")),  # Get it out of debug mode when we make it live 
     )

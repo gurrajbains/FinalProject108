@@ -153,3 +153,41 @@ button.danger {
 .danger-zone h3 { color: #b91c1c; }
 .form-status { margin: 10px 0 0; }
 .form-status.success { color: #15803d; }
+
+
+/* Temporary styling for the following system.
+   Will be updated once IO finalize the UI. */
+
+.follow-button {
+    min-width: 100px;
+}
+
+.follow-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* Follower and following lists */
+.profile-connections {
+    margin-top: 15px;
+}
+
+.profile-connections details {
+    padding: 10px 0;
+    border-top: 1px solid #ddd;
+}
+
+.profile-connections summary {
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.profile-connections ul {
+    margin-top: 10px;
+}
+
+.profile-connections a:hover {
+    text-decoration: underline;
+}
+
+/* Why is commenting in css so hard? */

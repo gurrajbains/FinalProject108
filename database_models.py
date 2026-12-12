@@ -173,5 +173,52 @@ class Reaction(database.Model):
         )
     )
 
+
+# fOLLOW SYSTEM
+class Follow(database.Model):
+
+    # Prevents duplicate follows and users following themselves.
+    __table_args__ = (
+        database.UniqueConstraint("followerID", "followedID"),
+        database.CheckConstraint("followerID != followedID"),
+    )
+
+    id = database.Column(
+        database.Integer, primary_key=True
+    )
+
+    # ID of the user initiating the follow.
+    followerID = database.Column(
+        database.Integer,
+        database.ForeignKey('user.id'),
+        nullable=False
+    )
+
+    # ID of the user being followed.
+    followedID = database.Column(
+        database.Integer,
+        database.ForeignKey('user.id'),
+        nullable=False
+    )
+
+    # Allows access to the accounts a user follows.
+    follower = database.relationship(
+        "User",
+        foreign_keys=[followerID],
+        backref=database.backref(
+            "following", lazy=True, cascade="all, delete-orphan"
+        )
+    )
+
+    # Allows access to the accounts following a user.
+    followed = database.relationship(
+        "User",
+        foreign_keys=[followedID],
+        backref=database.backref(
+            "followers", lazy=True, cascade="all, delete-orphan"
+        )
+    )
+
+
     def __repr__(self):
         return f"<Reaction PostID: {self.postID}, UserID: {self.userID}, Value: {self.value}>"
