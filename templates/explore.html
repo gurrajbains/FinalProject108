@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Explore | Final Project{% endblock %}
+{% block container_class %} no-aside{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='explore.js') }}" defer></script>
+{% endblock %}
+
+{% block content %}
+
+    <h2>Explore</h2>
+    <p class="muted">Discover and connect with community members.</p>
+
+    <!-- Search for users --> 
+    <div class="card explore-search">
+        <label for="userSearch">Search users</label>
+        <input type="search" id="userSearch" class="field" placeholder="Search by name or username..." maxlength="100" autocomplete="off">
+    </div>
+
+    <!-- Display search results -->
+    <h3>Community Members</h3>
+    <p id="exploreStatus" class="muted" role="status" aria-live="polite"></p>
+    <section id="exploreResults" aria-label="Community members"></section>
+
+{% endblock %}

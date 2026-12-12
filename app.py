@@ -753,16 +753,23 @@ def profile(username=None):
     return render_template("profile.html",active_page="profile",profile_username=target.username)
 
 
-# Register daily quests before create_all() builds the database tables.
+# Register daily quests
 from quests import register_quest_routes
 register_quest_routes(app, login_required, current_user, logged_in_user)
 
-# Register the activity analytics page and API.
+# Register analytics
 from analytics import register_analytics_routes
 register_analytics_routes(app, login_required, current_user, logged_in_user)
+
+# Register following
 from following import follow_stats, register_follow_routes
 register_follow_routes(app, login_required, current_user)
-# Create tables and sample data if needed, then start Flask.
+
+# Register explore
+from explore import register_explore_routes
+register_explore_routes(app, login_required, current_user, logged_in_user)
+
+
 if __name__ == "__main__":
     with app.app_context():
         extensions.database.create_all()
