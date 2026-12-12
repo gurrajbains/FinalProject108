@@ -158,36 +158,139 @@ button.danger {
 /* Temporary styling for the following system.
    Will be updated once IO finalize the UI. */
 
-.follow-button {
-    min-width: 100px;
+/* Improved profile design */
+
+#profileCard {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    gap: 24px;
+    padding: 28px;
+    border-radius: 12px;
+    border-top: 5px solid #2563eb;
 }
 
-.follow-button:disabled {
-    opacity: 0.6;
-    cursor: wait;
+#profileCard .profile-info {
+    min-width: 0;
 }
 
-/* Follower and following lists */
-.profile-connections {
-    margin-top: 15px;
+#profileName {
+    font-size: 28px;
+    color: #1e293b;
+    overflow-wrap: anywhere;
 }
 
-.profile-connections details {
-    padding: 10px 0;
-    border-top: 1px solid #ddd;
+#profileHandle,
+#profileJoined {
+    font-size: 14px;
+    color: #64748b;
 }
 
-.profile-connections summary {
-    cursor: pointer;
+#profileBio {
+    line-height: 1.6;
+    color: #475569;
+}
+
+/* Profile statistics */
+#profileCard .stats {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 20px 0;
+}
+
+#profileCard .stat {
+    background: #f3f6fa;
+    border-radius: 8px;
+    padding: 15px 5px;
+    text-align: center;
+    font-size: 13px;
+    color: #64748b;
+}
+
+#profileCard .stat strong {
+    font-size: 24px;
+    color: #1e293b;
+    margin-bottom: 4px;
+}
+
+/* Profile action buttons */
+#profileActions {
+    margin: 15px 0;
+}
+
+#profileActions button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 20px;
     font-weight: bold;
 }
 
-.profile-connections ul {
-    margin-top: 10px;
+#profileActions button:hover {
+    background: #1d4ed8;
 }
 
-.profile-connections a:hover {
-    text-decoration: underline;
+/* Follower and following sections */
+#profileConnections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+#profileConnections details {
+    border: 1px solid #dce2ea;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+#profileConnections summary {
+    color: #334155;
+    cursor: pointer;
+}
+
+#profileConnections li {
+    padding: 10px 0;
+    border-bottom: 1px solid #eee;
+    overflow-wrap: anywhere;
+}
+
+/* Profile editing */
+#profileCard .profile-edit {
+    background: #f8fafc;
+    padding: 20px;
+    border-radius: 8px;
+    margin-top: 20px;
+}
+
+/* Profile posts */
+#postsHeading {
+    font-size: 21px;
+    color: #1e293b;
+}
+
+#profilePosts .empty {
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    padding: 40px 20px;
+}
+
+/* Mobile support */
+@media (max-width: 650px) {
+    #profileCard {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+
+    #profileCard .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #profileConnections {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Why is commenting in css so hard? */

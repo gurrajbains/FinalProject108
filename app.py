@@ -78,7 +78,8 @@ from database_models import (
     Post,
     Reaction,
     User,
-    isoTime
+    isoTime, 
+    Follow
 )
 
 USERNAME_PATTERN = re.compile(r"[A-Za-z0-9_]{3,30}")
@@ -308,7 +309,24 @@ def posts():
         query = Post.query.options(
             joinedload(Post.author)
         ).order_by(Post.id.desc())
+        # Determines whether to show everyone's posts or followed users
+        feed_type = request.args.get("feed","all")
 
+        # Only displays posts from accounts the current user follows.
+        if feed_type == "following":
+
+            followed_users = extensions.database.session.query(
+                Follow.followedID
+            ).filter(
+                Follow.followerID == user.id
+            )
+
+            query = query.filter(
+                Post.userID.in_(followed_users)
+            )
+
+        elif feed_type != "all":
+            return error_response("Invalid feed type", 400)
         category = request.args.get("category")
         if category:
             if category not in CATEGORIES:

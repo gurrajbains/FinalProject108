@@ -6,6 +6,9 @@ const categoryFilter = document.getElementById('feedCategory');
 const status = document.getElementById('feedStatus');
 const loadMore = document.getElementById('loadMore');
 const sentinel = document.getElementById('feedEnd');
+const allfeed = document.getElementById('allFeed');
+const followingfeed = document.getElementById('followingFeed');
+let feedType = 'all'; // Default feed type is everyone 
 let cursor = null;
 let loading = false;
 let hasMore = true;
@@ -165,7 +168,11 @@ async function loadPosts() {
     loadMore.disabled = true;
     status.textContent = 'Loading posts...';
     try {
-        const params = new URLSearchParams({limit: '10'});
+        const params = new URLSearchParams({
+                limit: '10',
+                feed: feedType
+            }); // Include feedType in the request parameters
+        
         if (categoryFilter.value) params.set('category', categoryFilter.value);
         if (cursor !== null) params.set('before', String(cursor));
         const result = await api(`/api/posts?${params}`);
@@ -175,7 +182,16 @@ async function loadPosts() {
         }
         cursor = result.next_before;
         hasMore = cursor !== null;
-        status.textContent = !feed.children.length ? 'No posts in this category yet.' : !hasMore ? 'You have reached the end of the feed.' : '';
+       // Display a message when the selected feed is empty
+        if (!feed.children.length) {
+            status.textContent = feedType === 'following'
+                ? 'No posts from people you follow yet.'
+                : 'No posts in this category yet.';
+        } else if (!hasMore) {
+            status.textContent = 'You have reached the end of the feed.';
+        } else {
+    status.textContent = '';
+}
     } catch (error) {
         if (version === generation) showError(error);
     } finally {
@@ -195,6 +211,29 @@ function resetFeed() {
     loadMore.hidden = true;
     return loadPosts();
 }
+// Switch between everyone and following feeds
+function switchFeed(type) {
+    feedType = type;
+    allFeed.classList.toggle('active', type ==='all');
+    followingFeed.classList.toggle(
+        'active', type === 'following'
+    );
+    allFeed.setAttribute(
+        'aria-pressed',String(type ==='all')
+    );
+    followingFeed.setAttribute(
+        'aria-pressed',String(type === 'following')
+    );
+
+    return resetFeed();
+}
+
+// Handle feed button clicks
+allFeed.addEventListener('click', () => switchFeed('all'));
+
+followingFeed.addEventListener(
+    'click', () => switchFeed('following')
+);
 categoryFilter.addEventListener('change', resetFeed);
 loadMore.addEventListener('click', loadPosts);
 postForm.addEventListener('submit', event => {
@@ -208,7 +247,7 @@ postForm.addEventListener('submit', event => {
         postForm.reset();
         categoryFilter.value = '';
         notifyActivity();
-        await resetFeed();
+        await switchFeed('all'); // Refresh the all feed type after posting
     });
 });
 async function initializeFeed(){

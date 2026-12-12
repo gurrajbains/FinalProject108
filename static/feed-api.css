@@ -8,3 +8,34 @@
 #feedStatus { color: #555; font-size: 14px; }
 #loadMore { margin-bottom: 12px; }
 #feedEnd { height: 1px; }
+/* Feed selection */
+.feed-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 15px 0;
+    padding: 5px;
+    background: #f1f3f5;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.feed-tabs .feed-tab {
+    flex: 1;
+    padding: 10px 15px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #555;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.feed-tabs .feed-tab:hover {
+    background: #e2e8f0;
+}
+
+.feed-tabs .feed-tab.active {
+    background: #2563eb;
+    color: white;
+}

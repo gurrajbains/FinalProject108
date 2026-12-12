@@ -37,7 +37,22 @@
 
             <h2>Community Feed</h2>
 
-            <form id="postForm" class="card">
+                <!-- Switch between community and following feeds -->
+                <div class="feed-tabs">
+
+                    <button type="button" id="allFeed"
+                        class="feed-tab active" aria-pressed="true">
+                        Everyone
+                    </button>
+
+                    <button type="button" id="followingFeed"
+                        class="feed-tab" aria-pressed="false">
+                        Following
+                    </button>
+
+                </div>
+
+                <form id="postForm" class="card">
 
                 <textarea id="postContent" maxlength="1000" aria-label="Post content"
                     placeholder="Share your progress..."
